@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1000 קוביות</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, "Segoe UI", Arial, sans-serif;
+      background: #0f1220;
+      color: #fff;
+      padding: 24px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    h1 { font-size: 26px; font-weight: 800; }
+    p  { opacity: .7; margin-top: 6px; font-size: 14px; }
+    button {
+      margin-top: 16px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f1220;
+      background: #ffd257;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.05); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 6px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .cube {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #111;
+      user-select: none;
+      transition: transform .12s ease;
+    }
+    .cube:hover { transform: scale(1.12); z-index: 2; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>1000 קוביות צבעוניות</h1>
+    <p>כל קובייה בצבע רנדומלי עם מספר רנדומלי</p>
+    <button onclick="build()">ערבב מחדש</button>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    function randomColor() {
+      const hue = Math.floor(Math.random() * 360);
+      const sat = 60 + Math.floor(Math.random() * 30);
+      const light = 55 + Math.floor(Math.random() * 25);
+      return `hsl(${hue}, ${sat}%, ${light}%)`;
+    }
+
+    function build() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 1000; i++) {
+        const cube = document.createElement('div');
+        cube.className = 'cube';
+        cube.style.background = randomColor();
+        cube.textContent = Math.floor(Math.random() * 1000);
+        frag.appendChild(cube);
+      }
+      grid.appendChild(frag);
+    }
+
+    build();
+  </script>
+</body>
+</html>
