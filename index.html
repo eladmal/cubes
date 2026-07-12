@@ -3,94 +3,548 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>1000 קוביות צבעוניות</title>
-  <meta name="description" content="דף אינטראקטיבי עם 1000 קוביות בצבעים רנדומליים, כל אחת עם מספר רנדומלי משלה.">
+  <title>משחק זיכרון החיות</title>
+  <meta name="description" content="משחק זיכרון לכמה משתתפים: הופכים קוביות, בונים רצף של אותה חיה או אותה משפחה, ואוספים נקודות.">
   <meta name="theme-color" content="#0f1220">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ffd257'/%3E%3C/svg%3E">
-  <meta property="og:title" content="1000 קוביות צבעוניות">
-  <meta property="og:description" content="1000 קוביות בצבעים ומספרים רנדומליים.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23ffd257'/%3E%3Ctext x='50' y='72' font-size='60' text-anchor='middle'%3E%F0%9F%A6%81%3C/text%3E%3C/svg%3E">
+  <meta property="og:title" content="משחק זיכרון החיות">
+  <meta property="og:description" content="משחק זיכרון לכמה משתתפים עם 50 חיות ו-7 משפחות.">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
   <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #191d2f;
+      --panel-2: #222741;
+      --line: #2e3350;
+      --text: #eef1f8;
+      --muted: #9aa0bd;
+      --gold: #ffd257;
+      --good: #4caf7d;
+      --bad: #e05a5a;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      font-family: system-ui, "Segoe UI", Arial, sans-serif;
-      background: #0f1220;
-      color: #fff;
-      padding: 24px;
+      font-family: system-ui, "Segoe UI", "Rubik", Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1a1f38 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100%;
+      padding: 18px;
     }
-    header {
-      text-align: center;
-      margin-bottom: 24px;
+    button { font-family: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* ---------- Setup screen ---------- */
+    .setup {
+      max-width: 560px;
+      margin: 4vh auto 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 28px;
     }
-    h1 { font-size: 26px; font-weight: 800; }
-    p  { opacity: .7; margin-top: 6px; font-size: 14px; }
-    button {
-      margin-top: 16px;
-      padding: 10px 22px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f1220;
-      background: #ffd257;
-      border: none;
+    .setup h1 { font-size: 28px; font-weight: 800; text-align: center; }
+    .setup .sub { text-align: center; color: var(--muted); margin-top: 6px; font-size: 14px; line-height: 1.6; }
+    .field { margin-top: 22px; }
+    .field > label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
       border-radius: 10px;
-      cursor: pointer;
+      color: var(--text);
+      font-size: 15px;
     }
-    button:hover { filter: brightness(1.05); }
+    input::placeholder { color: #6b708c; }
+    .names { display: grid; gap: 8px; }
+    .start-btn {
+      margin-top: 26px;
+      width: 100%;
+      padding: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #14172a;
+      background: var(--gold);
+      border: none;
+      border-radius: 12px;
+    }
+    .start-btn:hover { filter: brightness(1.05); }
+    .legend { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .legend span { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+    /* ---------- Game screen ---------- */
+    .topbar {
+      max-width: 1400px; margin: 0 auto 14px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch;
+    }
+    .turn-card {
+      flex: 1 1 260px;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .turn-card .who { font-size: 13px; color: var(--muted); }
+    .turn-card .name { font-size: 22px; font-weight: 800; }
+    .turn-card .round { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .pot {
+      text-align: center; background: var(--panel-2);
+      border-radius: 12px; padding: 8px 16px; min-width: 92px;
+    }
+    .pot .n { font-size: 30px; font-weight: 800; color: var(--gold); line-height: 1; }
+    .pot .l { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .scoreboard { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 14px; display: flex; gap: 8px; align-items: center;
+      font-size: 14px;
+    }
+    .chip.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,210,87,.25); background: var(--panel-2); }
+    .chip .cs { font-weight: 800; color: var(--gold); }
+
+    .controls {
+      max-width: 1400px; margin: 12px auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .hint {
+      flex: 1 1 260px; min-height: 44px; display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px;
+      font-size: 14px; color: var(--muted);
+    }
+    .hint b { color: var(--text); }
+    .btn {
+      padding: 12px 18px; font-size: 15px; font-weight: 800; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text);
+    }
+    .btn.primary { background: var(--gold); color: #14172a; border-color: transparent; }
+    .btn:hover { filter: brightness(1.08); }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
       gap: 6px;
       max-width: 1400px;
       margin: 0 auto;
     }
     .cube {
       aspect-ratio: 1 / 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 15px;
-      color: #111;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9px;
+      font-size: clamp(14px, 2.4vw, 26px);
+      background: linear-gradient(145deg, #262c47, #1b2038);
+      border: 1px solid #333a5c;
       user-select: none;
-      transition: transform .12s ease;
+      transition: transform .1s ease, box-shadow .15s ease;
+      position: relative;
     }
-    .cube:hover { transform: scale(1.12); z-index: 2; }
+    .cube.down::after {
+      content: "?"; color: #4a5178; font-weight: 800; font-size: clamp(12px, 2vw, 20px);
+    }
+    .cube.down:hover { transform: scale(1.08); box-shadow: 0 0 0 2px rgba(255,210,87,.35); z-index: 2; }
+    .cube.up { color: #fff; border-color: rgba(255,255,255,.25); cursor: default; }
+    .cube.bust { animation: shake .35s; box-shadow: 0 0 0 3px var(--bad); }
+    .cube.gain { box-shadow: 0 0 0 3px var(--good); }
+    @keyframes shake {
+      0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-4px); }
+      50%{ transform: translateX(4px); } 75%{ transform: translateX(-3px); }
+    }
+
+    /* toast */
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      padding: 12px 22px; border-radius: 12px; font-weight: 800; font-size: 18px;
+      color: #14172a; z-index: 50; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.good { background: var(--good); color: #06210f; }
+    .toast.bad { background: var(--bad); color: #2a0606; }
+    .toast.info { background: var(--gold); }
+
+    /* overlay */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(8,10,20,.82); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; z-index: 60; padding: 20px;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+      padding: 28px; max-width: 460px; width: 100%; text-align: center;
+    }
+    .modal h2 { font-size: 26px; font-weight: 800; }
+    .modal .champ { font-size: 40px; margin: 10px 0; }
+    .result-row {
+      display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 10px; margin-top: 8px;
+      background: var(--panel-2); font-size: 16px;
+    }
+    .result-row.win { border: 1px solid var(--gold); }
+    .result-row .rs { font-weight: 800; color: var(--gold); }
   </style>
 </head>
 <body>
-  <header>
-    <h1>1000 קוביות צבעוניות</h1>
-    <p>כל קובייה בצבע רנדומלי עם מספר רנדומלי</p>
-    <button onclick="build()">ערבב מחדש</button>
-  </header>
 
-  <div class="grid" id="grid"></div>
+  <!-- ============ SETUP ============ -->
+  <section class="setup" id="setup">
+    <h1>🦁 משחק זיכרון החיות 🐬</h1>
+    <p class="sub">
+      הופכים קוביות ובונים רצף: אותה חיה = 10 נקודות, אותה משפחה = 5 נקודות,
+      חיה ממשפחה אחרת = פספוס והתור נגמר. אפשר לעצור בכל רגע ולשריין את הנקודות.
+    </p>
+
+    <div class="field">
+      <label for="playerCount">כמה משתתפים?</label>
+      <select id="playerCount">
+        <option value="2">2 שחקנים</option>
+        <option value="3">3 שחקנים</option>
+        <option value="4">4 שחקנים</option>
+        <option value="5">5 שחקנים</option>
+        <option value="6">6 שחקנים</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>שמות המשתתפים</label>
+      <div class="names" id="names"></div>
+    </div>
+
+    <div class="field">
+      <label for="boardSize">גודל הלוח (כמה עותקים מכל חיה)</label>
+      <select id="boardSize">
+        <option value="2">קטן — 100 קוביות (2 מכל חיה)</option>
+        <option value="3" selected>בינוני — 150 קוביות (3 מכל חיה)</option>
+        <option value="5">גדול — 250 קוביות (5 מכל חיה)</option>
+        <option value="10">ענק — 500 קוביות (10 מכל חיה)</option>
+        <option value="20">אפי — 1000 קוביות (20 מכל חיה)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="rounds">כמה סבבים לכל שחקן?</label>
+      <select id="rounds">
+        <option value="3">3 סבבים</option>
+        <option value="5" selected>5 סבבים</option>
+        <option value="8">8 סבבים</option>
+        <option value="12">12 סבבים</option>
+      </select>
+    </div>
+
+    <button class="start-btn" id="startBtn">התחל משחק ▶</button>
+
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="hidden">
+    <div class="topbar">
+      <div class="turn-card">
+        <div>
+          <div class="who">התור של</div>
+          <div class="name" id="curName">—</div>
+          <div class="round" id="roundInfo">סבב 1</div>
+        </div>
+        <div class="pot">
+          <div class="n" id="potN">0</div>
+          <div class="l">רצף נוכחי</div>
+        </div>
+      </div>
+      <div class="turn-card" style="flex:2 1 420px;">
+        <div class="scoreboard" id="scoreboard"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="hint" id="hint">בחר קובייה ראשונה כדי להתחיל את הרצף.</div>
+      <button class="btn primary" id="bankBtn">✋ עצור וקח נקודות</button>
+      <button class="btn" id="restartBtn">↺ משחק חדש</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    function randomColor() {
-      const hue = Math.floor(Math.random() * 360);
-      const sat = 60 + Math.floor(Math.random() * 30);
-      const light = 55 + Math.floor(Math.random() * 25);
-      return `hsl(${hue}, ${sat}%, ${light}%)`;
+    /* ---------- Data: 50 animals in 7 families ---------- */
+    const FAMILIES = {
+      predators:     { name: "טורפים",        color: "#d64545" },
+      large_mammals: { name: "יונקי ענק",     color: "#c08a3e" },
+      mammals:       { name: "יונקים",         color: "#4caf7d" },
+      birds:         { name: "ציפורים",        color: "#3d8fd6" },
+      insects:       { name: "חרקים",          color: "#9c6ade" },
+      sea:           { name: "חיות ים",        color: "#26a69a" },
+      reptiles:      { name: "זוחלים",         color: "#8bab3f" },
+    };
+
+    const ANIMALS = [
+      // predators (7)
+      {e:"🦁",n:"אריה",f:"predators"},{e:"🐯",n:"טיגריס",f:"predators"},{e:"🐆",n:"נמר",f:"predators"},
+      {e:"🐺",n:"זאב",f:"predators"},{e:"🦊",n:"שועל",f:"predators"},{e:"🐻",n:"דוב",f:"predators"},
+      {e:"🐻‍❄️",n:"דוב קוטב",f:"predators"},
+      // large_mammals (7)
+      {e:"🐘",n:"פיל",f:"large_mammals"},{e:"🦒",n:"ג'ירפה",f:"large_mammals"},{e:"🦓",n:"זברה",f:"large_mammals"},
+      {e:"🦛",n:"היפופוטם",f:"large_mammals"},{e:"🦏",n:"קרנף",f:"large_mammals"},{e:"🐫",n:"גמל",f:"large_mammals"},
+      {e:"🦬",n:"ביזון",f:"large_mammals"},
+      // mammals (8)
+      {e:"🐴",n:"סוס",f:"mammals"},{e:"🐄",n:"פרה",f:"mammals"},{e:"🐑",n:"כבשה",f:"mammals"},
+      {e:"🐷",n:"חזיר",f:"mammals"},{e:"🐰",n:"ארנב",f:"mammals"},{e:"🐵",n:"קוף",f:"mammals"},
+      {e:"🐨",n:"קואלה",f:"mammals"},{e:"🦘",n:"קנגורו",f:"mammals"},
+      // birds (8)
+      {e:"🦅",n:"נשר",f:"birds"},{e:"🦉",n:"ינשוף",f:"birds"},{e:"🦜",n:"תוכי",f:"birds"},
+      {e:"🐧",n:"פינגווין",f:"birds"},{e:"🦩",n:"פלמינגו",f:"birds"},{e:"🦚",n:"טווס",f:"birds"},
+      {e:"🦆",n:"ברווז",f:"birds"},{e:"🐓",n:"תרנגול",f:"birds"},
+      // insects (7)
+      {e:"🦋",n:"פרפר",f:"insects"},{e:"🐝",n:"דבורה",f:"insects"},{e:"🐜",n:"נמלה",f:"insects"},
+      {e:"🐞",n:"פרת משה רבנו",f:"insects"},{e:"🕷️",n:"עכביש",f:"insects"},{e:"🦗",n:"חגב",f:"insects"},
+      {e:"🐌",n:"חילזון",f:"insects"},
+      // sea (7)
+      {e:"🐠",n:"דג",f:"sea"},{e:"🐬",n:"דולפין",f:"sea"},{e:"🐳",n:"לוויתן",f:"sea"},
+      {e:"🦈",n:"כריש",f:"sea"},{e:"🐙",n:"תמנון",f:"sea"},{e:"🦀",n:"סרטן",f:"sea"},
+      {e:"🐢",n:"צב",f:"sea"},
+      // reptiles (6)
+      {e:"🐍",n:"נחש",f:"reptiles"},{e:"🐊",n:"תנין",f:"reptiles"},{e:"🦎",n:"לטאה",f:"reptiles"},
+      {e:"🐸",n:"צפרדע",f:"reptiles"},{e:"🦖",n:"טי־רקס",f:"reptiles"},{e:"🦕",n:"דינוזאור",f:"reptiles"},
+    ];
+
+    /* ---------- Setup screen wiring ---------- */
+    const $ = (id) => document.getElementById(id);
+
+    function buildNameInputs() {
+      const count = +$("playerCount").value;
+      const wrap = $("names");
+      const existing = [...wrap.querySelectorAll("input")].map(i => i.value);
+      wrap.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = "שחקן " + (i + 1);
+        inp.value = existing[i] || "";
+        wrap.appendChild(inp);
+      }
+    }
+    $("playerCount").addEventListener("change", buildNameInputs);
+    buildNameInputs();
+
+    // legend of families
+    (function buildLegend(){
+      const l = $("legend");
+      for (const key in FAMILIES) {
+        const s = document.createElement("span");
+        s.innerHTML = `<span class="swatch" style="background:${FAMILIES[key].color}"></span>${FAMILIES[key].name}`;
+        l.appendChild(s);
+      }
+    })();
+
+    /* ---------- Game state ---------- */
+    let S = null;
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
     }
 
-    function build() {
-      const grid = document.getElementById('grid');
-      grid.innerHTML = '';
+    function startGame() {
+      const names = [...$("names").querySelectorAll("input")].map((inp, i) =>
+        (inp.value.trim() || ("שחקן " + (i + 1)))
+      );
+      const copies = +$("boardSize").value;
+      const rounds = +$("rounds").value;
+
+      // build board: each animal index repeated `copies` times, shuffled
+      const deck = [];
+      for (let a = 0; a < ANIMALS.length; a++)
+        for (let c = 0; c < copies; c++) deck.push(a);
+      shuffle(deck);
+
+      S = {
+        players: names.map(n => ({ name: n, score: 0 })),
+        current: 0,
+        round: 1,
+        totalRounds: rounds,
+        board: deck,               // animal index behind each cube
+        revealed: [],              // cube indices revealed this turn
+        pot: 0,
+        anchorIdx: null,           // animal index of last cube in chain
+        turnActive: true,
+      };
+
+      $("setup").classList.add("hidden");
+      $("game").classList.remove("hidden");
+      renderBoard();
+      renderScore();
+      updateTurn();
+    }
+    $("startBtn").addEventListener("click", startGame);
+
+    /* ---------- Rendering ---------- */
+    function renderBoard() {
+      const grid = $("grid");
+      grid.innerHTML = "";
       const frag = document.createDocumentFragment();
-      for (let i = 0; i < 1000; i++) {
-        const cube = document.createElement('div');
-        cube.className = 'cube';
-        cube.style.background = randomColor();
-        cube.textContent = Math.floor(Math.random() * 1000);
-        frag.appendChild(cube);
-      }
+      S.board.forEach((_, i) => {
+        const c = document.createElement("div");
+        c.className = "cube down";
+        c.dataset.i = i;
+        frag.appendChild(c);
+      });
       grid.appendChild(frag);
     }
 
-    build();
+    function renderScore() {
+      const sb = $("scoreboard");
+      sb.innerHTML = "";
+      S.players.forEach((p, i) => {
+        const chip = document.createElement("div");
+        chip.className = "chip" + (i === S.current ? " active" : "");
+        chip.innerHTML = `<span>${p.name}</span><span class="cs">${p.score}</span>`;
+        sb.appendChild(chip);
+      });
+    }
+
+    function updateTurn() {
+      $("curName").textContent = S.players[S.current].name;
+      $("roundInfo").textContent = `סבב ${S.round} מתוך ${S.totalRounds}`;
+      $("potN").textContent = S.pot;
+      if (S.anchorIdx === null) {
+        $("hint").innerHTML = "בחר קובייה ראשונה כדי להתחיל את הרצף.";
+      } else {
+        const a = ANIMALS[S.anchorIdx];
+        $("hint").innerHTML =
+          `הרצף על <b>${a.e} ${a.n}</b> — עכשיו צריך <b>אותה חיה (+10)</b> או <b>${FAMILIES[a.f].name} (+5)</b>.`;
+      }
+    }
+
+    let toastTimer = null;
+    function toast(msg, kind) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.className = "toast show " + (kind || "info");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.className = "toast", 1100);
+    }
+
+    /* ---------- Gameplay ---------- */
+    $("grid").addEventListener("click", (e) => {
+      const cube = e.target.closest(".cube");
+      if (!cube || !S || !S.turnActive) return;
+      const i = +cube.dataset.i;
+      if (S.revealed.includes(i)) return;      // already open this turn
+      flip(cube, i);
+    });
+
+    function flip(cube, i) {
+      const animalIdx = S.board[i];
+      const a = ANIMALS[animalIdx];
+      // reveal
+      cube.classList.remove("down");
+      cube.classList.add("up");
+      cube.style.background = FAMILIES[a.f].color;
+      cube.textContent = a.e;
+      cube.title = `${a.n} · ${FAMILIES[a.f].name}`;
+      S.revealed.push(i);
+
+      if (S.anchorIdx === null) {
+        // first flip of the turn — just the anchor
+        S.anchorIdx = animalIdx;
+        toast(`${a.e} ${a.n} — התחלנו!`, "info");
+        updateTurn();
+        return;
+      }
+
+      const prev = ANIMALS[S.anchorIdx];
+      if (animalIdx === S.anchorIdx) {
+        S.pot += 10;
+        cube.classList.add("gain");
+        toast(`${a.e} אותה חיה! +10`, "good");
+        S.anchorIdx = animalIdx;
+        updateTurn();
+      } else if (a.f === prev.f) {
+        S.pot += 5;
+        cube.classList.add("gain");
+        toast(`${FAMILIES[a.f].name} — אותה משפחה! +5`, "good");
+        S.anchorIdx = animalIdx;
+        updateTurn();
+      } else {
+        // bust
+        cube.classList.add("bust");
+        toast(`${a.e} פספוס! הרצף נגמר`, "bad");
+        S.turnActive = false;
+        S.pot = 0;
+        $("potN").textContent = 0;
+        setTimeout(endTurn, 900);
+      }
+    }
+
+    function bank() {
+      if (!S || !S.turnActive) return;
+      if (S.pot > 0) {
+        S.players[S.current].score += S.pot;
+        toast(`שוריינו ${S.pot} נקודות ל${S.players[S.current].name}`, "info");
+      }
+      S.turnActive = false;
+      setTimeout(endTurn, 400);
+    }
+    $("bankBtn").addEventListener("click", bank);
+
+    function endTurn() {
+      // flip revealed cubes back
+      S.revealed.forEach(i => {
+        const cube = $("grid").querySelector(`.cube[data-i="${i}"]`);
+        if (cube) {
+          cube.className = "cube down";
+          cube.style.background = "";
+          cube.textContent = "";
+          cube.removeAttribute("title");
+        }
+      });
+      S.revealed = [];
+      S.pot = 0;
+      S.anchorIdx = null;
+
+      // advance player / round
+      S.current++;
+      if (S.current >= S.players.length) {
+        S.current = 0;
+        S.round++;
+      }
+      if (S.round > S.totalRounds) { gameOver(); return; }
+
+      S.turnActive = true;
+      renderScore();
+      updateTurn();
+    }
+
+    function gameOver() {
+      const ranked = [...S.players].sort((a, b) => b.score - a.score);
+      const top = ranked[0].score;
+      const winners = ranked.filter(p => p.score === top);
+
+      const ov = document.createElement("div");
+      ov.className = "overlay";
+      const rows = ranked.map(p =>
+        `<div class="result-row ${p.score === top ? "win" : ""}">
+           <span>${p.score === top ? "🏆 " : ""}${p.name}</span>
+           <span class="rs">${p.score}</span>
+         </div>`).join("");
+      const title = winners.length > 1
+        ? "תיקו! 🤝"
+        : `${winners[0].name} ניצח/ה! 🎉`;
+      ov.innerHTML = `
+        <div class="modal">
+          <h2>סוף המשחק</h2>
+          <div class="champ">🏆</div>
+          <h2 style="color:var(--gold)">${title}</h2>
+          <div style="margin-top:16px">${rows}</div>
+          <button class="start-btn" id="againBtn">שחק שוב ▶</button>
+        </div>`;
+      document.body.appendChild(ov);
+      $("againBtn").addEventListener("click", () => location.reload());
+    }
+
+    $("restartBtn").addEventListener("click", () => {
+      if (confirm("להתחיל משחק חדש?")) location.reload();
+    });
   </script>
 </body>
 </html>
