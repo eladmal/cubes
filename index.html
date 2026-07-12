@@ -207,13 +207,21 @@
     </div>
 
     <div class="field">
-      <label for="boardSize">גודל הלוח (כמה עותקים מכל חיה)</label>
+      <label for="difficulty">רמת קושי</label>
+      <select id="difficulty">
+        <option value="easy">קלה — 3 משפחות, 12 חיות, הרבה חזרות (קל לתפוס רצף)</option>
+        <option value="normal" selected>רגילה — 7 משפחות, 50 חיות (מגוון מלא)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="boardSize">גודל הלוח</label>
       <select id="boardSize">
-        <option value="2">קטן — 100 קוביות (2 מכל חיה)</option>
-        <option value="3" selected>בינוני — 150 קוביות (3 מכל חיה)</option>
-        <option value="5">גדול — 250 קוביות (5 מכל חיה)</option>
-        <option value="10">ענק — 500 קוביות (10 מכל חיה)</option>
-        <option value="20">אפי — 1000 קוביות (20 מכל חיה)</option>
+        <option value="2">קטן</option>
+        <option value="3" selected>בינוני</option>
+        <option value="5">גדול</option>
+        <option value="10">ענק</option>
+        <option value="20">אפי</option>
       </select>
     </div>
 
@@ -304,6 +312,9 @@
       {e:"🐸",n:"צפרדע",f:"reptiles"},{e:"🦖",n:"טי־רקס",f:"reptiles"},{e:"🦕",n:"דינוזאור",f:"reptiles"},
     ];
 
+    // easy mode: only 3 families, 4 animals each (less variety, easier to match)
+    const EASY_SET = ["🦁","🐯","🐺","🐻","🦅","🦉","🐧","🦆","🐠","🐬","🦈","🐢"];
+
     /* ---------- Setup screen wiring ---------- */
     const $ = (id) => document.getElementById(id);
 
@@ -348,12 +359,22 @@
       const names = [...$("names").querySelectorAll("input")].map((inp, i) =>
         (inp.value.trim() || ("שחקן " + (i + 1)))
       );
-      const copies = +$("boardSize").value;
+      const difficulty = $("difficulty").value;
+      let copies = +$("boardSize").value;
       const rounds = +$("rounds").value;
 
-      // build board: each animal index repeated `copies` times, shuffled
+      // pick the pool of animals; easy mode = fewer animals + denser copies
+      let pool;
+      if (difficulty === "easy") {
+        pool = ANIMALS.map((a, i) => i).filter(i => EASY_SET.includes(ANIMALS[i].e));
+        copies *= 3;
+      } else {
+        pool = ANIMALS.map((a, i) => i);
+      }
+
+      // build board: each pooled animal index repeated `copies` times, shuffled
       const deck = [];
-      for (let a = 0; a < ANIMALS.length; a++)
+      for (const a of pool)
         for (let c = 0; c < copies; c++) deck.push(a);
       shuffle(deck);
 
